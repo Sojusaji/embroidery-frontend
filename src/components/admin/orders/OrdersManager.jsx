@@ -63,7 +63,7 @@ const OrdersManager = () => {
       );
 
     const matchesStatus =
-      selectedStatus === 'All' || order.orderStatus === selectedStatus.toLowerCase();
+      selectedStatus === 'All' || order.orderStatus.toLowerCase() === selectedStatus.toLowerCase();
 
     return matchesSearch && matchesStatus;
   });
