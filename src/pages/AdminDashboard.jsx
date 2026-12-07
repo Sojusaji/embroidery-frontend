@@ -32,6 +32,7 @@ const AdminDashboard = () => {
     aovGrowth = 0,
     totalUsers = 0,
     usersGrowth = 0,
+    topCustomers = []
   } = overviewData?.data ?? {};
 
   const formatTrend = (rate) => `${Math.abs(rate)}%`;
@@ -115,7 +116,7 @@ const AdminDashboard = () => {
                 <AnalyticsCharts />
 
                 <div className="mt-8">
-                  <TopCustomersList setActiveTab={setActiveTab} />
+                  <TopCustomersList setActiveTab={setActiveTab} topCustomers={topCustomers} isLoading={overviewLoading} />
                 </div>
               </div>
             )}
