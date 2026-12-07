@@ -1,10 +1,11 @@
 import React, { useState, } from 'react';
-import { ShoppingCart, TrendingUp, DollarSign, Users } from 'lucide-react';
+import { ShoppingCart, TrendingUp, Users, IndianRupee } from 'lucide-react';
 import Footer from '../components/layout/Footer';
 import AdminSidebar from '../components/admin/AdminSidebar';
 import StatCard from '../components/admin/overview/StatCard.jsx';
 import AnalyticsCharts from '../components/admin/overview/AnalyticsCharts.jsx';
 import TopCustomersList from '../components/admin/overview/TopCustomersList.jsx';
+import { useGetOverview } from "../hook/admin/useAdminDashboardOverview.js";
 
 
 // Phase 2 Components
@@ -20,6 +21,34 @@ const AdminDashboard = () => {
   const { user: admin } = useUserAuth();
   const [activeTab, setActiveTab] = useState('overview');
   const [productView, setProductView] = useState('catalog');
+  const { data: overviewData, isLoading: overviewLoading } = useGetOverview();
+
+  const {
+    totalRevenue = 0,
+    revenueGrowth = 0,
+    totalOrders = 0,
+    ordersGrowth = 0,
+    averageOrderValue = 0,
+    aovGrowth = 0,
+    totalUsers = 0,
+    usersGrowth = 0,
+  } = overviewData?.data ?? {};
+
+  const formatTrend = (rate) => `${Math.abs(rate)}%`;
+
+  const getTrendDirection = (growth) => {
+    if (growth > 0) return "up";
+    if (growth < 0) return "down";
+    return "neutral";
+  };
+
+  if (overviewLoading) {
+    console.log("overview data is loading:", overviewLoading);
+  } else {
+    console.log('overview data:', overviewData);
+  }
+
+
 
   return (
     <div className="flex-1 flex flex-col min-h-0 lg:h-full">
@@ -41,20 +70,52 @@ const AdminDashboard = () => {
                   <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-wide">
                     {admin?.role === 'superAdmin' ? 'Super Admin' : 'Admin'} Dashboard
                   </h1>
-                  <p className="text-gray-400 text-sm sm:text-base mt-1 sm:mt-2">Welcome back, {admin?.username}. Here is what's happening today.</p>
+                  <p className="text-gray-400 text-sm sm:text-base mt-1 sm:mt-2">Welcome back, {admin?.username || "Admin"}. Here is what's happening today.</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
-                  <StatCard title="Total Revenue" value="$24,500" icon={DollarSign} trend="up" trendValue="12.5%" delay={0} />
-                  <StatCard title="Total Orders" value="450" icon={ShoppingCart} trend="up" trendValue="8.2%" delay={0.1} />
-                  <StatCard title="Profit Margin" value="68%" icon={TrendingUp} trend="up" trendValue="2.4%" delay={0.2} />
-                  <StatCard title="Total Customers" value="1,240" icon={Users} trend="down" trendValue="1.5%" delay={0.3} />
+                  <StatCard
+                    title="Total Revenue"
+                    value={`₹${totalRevenue.toLocaleString("en-IN")}`}
+                    icon={IndianRupee}
+                    trend={getTrendDirection(revenueGrowth)}
+                    trendValue={formatTrend(revenueGrowth)}
+                    delay={0}
+                    isLoading={overviewLoading}
+                  />
+                  <StatCard
+                    title="Total Orders"
+                    value={totalOrders.toLocaleString("en-IN")}
+                    icon={ShoppingCart}
+                    trend={getTrendDirection(ordersGrowth)}
+                    trendValue={formatTrend(ordersGrowth)}
+                    delay={0.1}
+                    isLoading={overviewLoading}
+                  />
+                  <StatCard
+                    title="Avg. Order Value"
+                    value={`₹${averageOrderValue.toLocaleString("en-IN")}`}
+                    icon={TrendingUp}
+                    trend={getTrendDirection(aovGrowth)}
+                    trendValue={formatTrend(aovGrowth)}
+                    delay={0.2}
+                    isLoading={overviewLoading}
+                  />
+                  <StatCard
+                    title="Total Customers"
+                    value={totalUsers.toLocaleString("en-IN")}
+                    icon={Users}
+                    trend={getTrendDirection(usersGrowth)}
+                    trendValue={formatTrend(usersGrowth)}
+                    delay={0.3}
+                    isLoading={overviewLoading}
+                  />
                 </div>
 
                 <AnalyticsCharts />
 
                 <div className="mt-8">
-                  <TopCustomersList setActiveTab={setActiveTab}/>
+                  <TopCustomersList setActiveTab={setActiveTab} />
                 </div>
               </div>
             )}
