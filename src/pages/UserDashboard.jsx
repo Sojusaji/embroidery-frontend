@@ -373,7 +373,7 @@ export default function UserDashboard() {
   const activeTab = searchParams.get('tab') || 'overview';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const { cartCount, setIsCartOpen } = useCart();
+  // const { cartCount, setIsCartOpen } = useCart();
   const { user } = useUserAuth();
   const { mutateAsync: logout } = useUserLogout();
 
@@ -467,11 +467,11 @@ export default function UserDashboard() {
                     <item.Icon className={`w-4 h-4 transition-colors ${isActive ? 'text-black' : 'text-neutral-400'}`} />
                     <span>{item.label}</span>
                   </div>
-                  {item.isCart && cartCount > 0 && (
+                  {/* {item.isCart && cartCount > 0 && (
                     <span className="z-10 text-[10px] font-black bg-amber-400 text-black rounded-full px-2 py-0.5 min-w-[20px] text-center shadow-sm">
                       {cartCount}
                     </span>
-                  )}
+                  )} */}
                 </button>
               );
             })}
