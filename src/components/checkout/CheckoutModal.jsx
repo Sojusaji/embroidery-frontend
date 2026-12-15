@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useCreateOrder } from '../../hook/useOrders';
 import { usePostalCode } from '../../hook/usePostalCodeLookup.js';
+import { useRazorpay } from "../../hook/useRazorpay.js";
 import toast from 'react-hot-toast';
 
 const INITIAL_ADDRESS_STATE = Object.freeze({
@@ -76,6 +77,7 @@ export default function CheckoutModal({
 }) {
   const { mutateAsync: createOrder } = useCreateOrder();
   const { mutateAsync: sendPincode } = usePostalCode();
+  const { mutateAsync: verifyRazorpayPayment } = useRazorpay();
 
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -247,7 +249,7 @@ export default function CheckoutModal({
         idempotencyKey,
         items: cartList,
         paymentMethod,
-        deliveryAddress: normalizeAddressPayload(shipping),
+        shippingAddress: normalizeAddressPayload(shipping),
         billingAddress: normalizeAddressPayload(activeBilling),
       };
 
