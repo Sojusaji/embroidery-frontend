@@ -37,10 +37,11 @@ const ScrollToTopOnNavigate = () => {
 
 const PublicRoute = ({ children }) => {
   const location = useLocation();
-  const { isUserAuthenticated, isLoading } = useUserAuth();
+  const { isUserAuthenticated,user, isLoading } = useUserAuth();
   console.log('isUserAuthenticated:', isUserAuthenticated);
 
   if (isUserAuthenticated) {
+    console.log('isUserAuthenticated:',isUserAuthenticated);
     const isAdmin = user?.role === 'admin' || user?.role === 'superAdmin';
     const destination = isAdmin ? '/admin' : (location.state?.from || '/');
 
