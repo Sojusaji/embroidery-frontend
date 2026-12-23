@@ -19,6 +19,7 @@ const INITIAL_FORM_STATE = {
   description: '',
   price: '',
   comparePrice: '',
+  costPrice: '',
   sku: '',
   totalStock: '',
   category: 'embroidery',
@@ -26,6 +27,37 @@ const INITIAL_FORM_STATE = {
   tags: '',
   isFeatured: false,
 };
+
+
+const getMarginSummary = (priceValue, costValue) => {
+  if (
+    priceValue === '' ||
+    priceValue === null ||
+    priceValue === undefined ||
+    costValue === '' ||
+    costValue === null ||
+    costValue === undefined
+  ) {
+    return null;
+  }
+
+  const price = Number(priceValue);
+  const cost = Number(costValue);
+
+  if (!Number.isFinite(price) || !Number.isFinite(cost) || price <= 0) {
+    return null;
+  }
+
+  const profit = price - cost;
+  const marginPct = (profit / price) * 100;
+
+  return {
+    profit,
+    marginPct,
+    isBelowCost: profit < 0,
+  };
+};
+
 
 export const ProductManager = () => {
   const uploadImageMutation = useUploadImage();
@@ -54,6 +86,8 @@ export const ProductManager = () => {
     createProductMutation.isPending ||
     updateProductMutation.isPending ||
     updateProductImageMutation.isPending;
+
+  const marginSummary = getMarginSummary(formData.price, formData.costPrice);
 
   useEffect(() => {
     return () => {
@@ -178,6 +212,7 @@ export const ProductManager = () => {
       description: product.description || '',
       price: product.price !== undefined && product.price !== null ? String(product.price) : '',
       comparePrice: product.comparePrice !== undefined && product.comparePrice !== null ? String(product.comparePrice) : '',
+      costPrice: product.costPrice !== undefined && product.costPrice !== null ? String(product.costPrice) : '',
       sku: product.sku || '',
       totalStock: product.totalStock !== undefined ? String(product.totalStock) : '',
       category: product.category || 'embroidery',
@@ -323,76 +358,115 @@ export const ProductManager = () => {
 
                 <hr className="border-white/5" />
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-4">
-                  <div>
-                    <label htmlFor="product-price" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                      Price ($) <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="product-price"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      name="price"
-                      value={formData.price || ''}
-                      onChange={handleProductChange}
-                      disabled={loading}
-                      required
-                      placeholder="0.00"
-                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
-                    />
+                <div className="space-y-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                    <div>
+                      <label htmlFor="product-price" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                        Price ($) <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="product-price"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="price"
+                        value={formData.price || ''}
+                        onChange={handleProductChange}
+                        disabled={loading}
+                        required
+                        placeholder="0.00"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="product-comparePrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                        Compare Price ($)
+                      </label>
+                      <input
+                        id="product-comparePrice"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="comparePrice"
+                        value={formData.comparePrice || ''}
+                        onChange={handleProductChange}
+                        disabled={loading}
+                        placeholder="0.00"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="product-costPrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                        Cost Price ($)
+                      </label>
+                      <input
+                        id="product-costPrice"
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        name="costPrice"
+                        value={formData.costPrice || ''}
+                        onChange={handleProductChange}
+                        disabled={loading}
+                        placeholder="0.00"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
+                      />
+                    </div>
                   </div>
 
-                  <div>
-                    <label htmlFor="product-comparePrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                      Compare Price ($)
-                    </label>
-                    <input
-                      id="product-comparePrice"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      name="comparePrice"
-                      value={formData.comparePrice || ''}
-                      onChange={handleProductChange}
-                      disabled={loading}
-                      placeholder="0.00"
-                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
-                    />
-                  </div>
+                  {marginSummary && (
+                    <div
+                      className={`text-xs px-3 py-2 rounded-lg border flex items-center justify-between ${marginSummary.isBelowCost
+                          ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                          : 'bg-white/[0.03] border-white/10 text-gray-300'
+                        }`}
+                    >
+                      <span>
+                        Profit: <strong>${marginSummary.profit.toFixed(2)}</strong> · Margin:{' '}
+                        <strong>{marginSummary.marginPct.toFixed(1)}%</strong>
+                      </span>
+                      {marginSummary.isBelowCost && (
+                        <span className="font-semibold text-red-400">Price below cost</span>
+                      )}
+                    </div>
+                  )}
 
-                  <div>
-                    <label htmlFor="product-sku" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                      SKU
-                    </label>
-                    <input
-                      id="product-sku"
-                      type="text"
-                      name="sku"
-                      value={formData.sku || ''}
-                      onChange={handleProductChange}
-                      disabled={loading}
-                      placeholder="EMB-001"
-                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
-                    />
-                  </div>
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                    <div>
+                      <label htmlFor="product-sku" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                        SKU
+                      </label>
+                      <input
+                        id="product-sku"
+                        type="text"
+                        name="sku"
+                        value={formData.sku || ''}
+                        onChange={handleProductChange}
+                        disabled={loading}
+                        placeholder="EMB-001"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
+                      />
+                    </div>
 
-                  <div>
-                    <label htmlFor="product-totalStock" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                      Stock <span className="text-red-500">*</span>
-                    </label>
-                    <input
-                      id="product-totalStock"
-                      type="number"
-                      name="totalStock"
-                      min="0"
-                      value={formData.totalStock ?? ''}
-                      onChange={handleProductChange}
-                      disabled={loading}
-                      required
-                      placeholder="0"
-                      className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
-                    />
+                    <div>
+                      <label htmlFor="product-totalStock" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                        Stock <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        id="product-totalStock"
+                        type="number"
+                        name="totalStock"
+                        min="0"
+                        value={formData.totalStock ?? ''}
+                        onChange={handleProductChange}
+                        disabled={loading}
+                        required
+                        placeholder="0"
+                        className="w-full bg-black/40 border border-white/10 hover:border-white/20 rounded-xl px-3 sm:px-4 py-2 sm:py-2.5 text-sm sm:text-base text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition-all duration-300 disabled:opacity-50"
+                      />
+                    </div>
                   </div>
                 </div>
 

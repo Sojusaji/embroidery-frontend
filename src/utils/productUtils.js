@@ -45,6 +45,7 @@ export const validateProductImage = (file) => {
   return true;
 };
 
+
 export const validateProductForm = (formData, isEdit = false) => {
   const numericPrice = parseFloat(formData.price);
   const numericStock = parseInt(formData.totalStock, 10);
@@ -66,6 +67,15 @@ export const validateProductForm = (formData, isEdit = false) => {
     }
   }
 
+  let numericCostPrice = null;
+  if (formData.costPrice !== '' && formData.costPrice !== null && formData.costPrice !== undefined) {
+    numericCostPrice = parseFloat(formData.costPrice);
+    if (isNaN(numericCostPrice) || numericCostPrice < 0) {
+      toast.error('Please enter a valid cost price.');
+      return null;
+    }
+  }
+
   const validStock = isNaN(numericStock) || numericStock < 0 ? 0 : numericStock;
 
   const parsedTags = formData.tags
@@ -79,6 +89,7 @@ export const validateProductForm = (formData, isEdit = false) => {
     description: formData.description?.trim() || '',
     price: numericPrice,
     comparePrice: numericComparePrice,
+    costPrice: numericCostPrice,
     sku: formData.sku?.trim() || '',
     totalStock: validStock,
     inStock: validStock > 0,
