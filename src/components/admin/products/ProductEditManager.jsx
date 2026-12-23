@@ -5,6 +5,7 @@ import { validateProductImage } from '../../../utils/productUtils';
 export const ProductEditModal = ({
   handleEditFormChange,
   editFormData,
+  getEditMarginSummary,
   editFileInputRef,
   editFile,
   editPreview,
@@ -19,6 +20,8 @@ export const ProductEditModal = ({
       onImageFileSelect(selectedFile);
     }
   };
+
+  const marginSummary = getEditMarginSummary(editFormData.price, editFormData.costPrice);
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in duration-200">
@@ -71,72 +74,111 @@ export const ProductEditModal = ({
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="edit-price" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                  Price ($) <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="edit-price"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  name="price"
-                  value={editFormData.price || ''}
-                  onChange={handleEditFormChange}
-                  disabled={loading}
-                  required
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
-                />
+            <div className="space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label htmlFor="edit-price" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                    Price ($) <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="edit-price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="price"
+                    value={editFormData.price || ''}
+                    onChange={handleEditFormChange}
+                    disabled={loading}
+                    required
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="edit-comparePrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                    Compare Price ($)
+                  </label>
+                  <input
+                    id="edit-comparePrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="comparePrice"
+                    value={editFormData.comparePrice || ''}
+                    onChange={handleEditFormChange}
+                    disabled={loading}
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="edit-costPrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                    Cost Price ($)
+                  </label>
+                  <input
+                    id="edit-costPrice"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="costPrice"
+                    value={editFormData.costPrice || ''}
+                    onChange={handleEditFormChange}
+                    disabled={loading}
+                    placeholder="0.00"
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
+                  />
+                </div>
               </div>
 
-              <div>
-                <label htmlFor="edit-comparePrice" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                  Compare Price ($)
-                </label>
-                <input
-                  id="edit-comparePrice"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  name="comparePrice"
-                  value={editFormData.comparePrice || ''}
-                  onChange={handleEditFormChange}
-                  disabled={loading}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
-                />
-              </div>
+              {marginSummary && (
+                <div
+                  className={`text-xs px-3 py-2 rounded-lg border flex items-center justify-between ${marginSummary.isBelowCost
+                    ? 'bg-red-500/10 border-red-500/30 text-red-300'
+                    : 'bg-white/[0.03] border-white/10 text-gray-300'
+                    }`}
+                >
+                  <span>
+                    Profit: <strong>${marginSummary.profit.toFixed(2)}</strong> · Margin:{' '}
+                    <strong>{marginSummary.marginPct.toFixed(1)}%</strong>
+                  </span>
+                  {marginSummary.isBelowCost && (
+                    <span className="font-semibold text-red-400">Price below cost</span>
+                  )}
+                </div>
+              )}
 
-              <div>
-                <label htmlFor="edit-sku" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                  SKU
-                </label>
-                <input
-                  id="edit-sku"
-                  type="text"
-                  name="sku"
-                  value={editFormData.sku || ''}
-                  onChange={handleEditFormChange}
-                  disabled={loading}
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
-                />
-              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label htmlFor="edit-sku" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                    SKU
+                  </label>
+                  <input
+                    id="edit-sku"
+                    type="text"
+                    name="sku"
+                    value={editFormData.sku || ''}
+                    onChange={handleEditFormChange}
+                    disabled={loading}
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
+                  />
+                </div>
 
-              <div>
-                <label htmlFor="edit-totalStock" className="text-xs sm:text-sm text-gray-400 block mb-1">
-                  Stock <span className="text-red-500">*</span>
-                </label>
-                <input
-                  id="edit-totalStock"
-                  type="number"
-                  name="totalStock"
-                  min="0"
-                  value={editFormData.totalStock ?? ''}
-                  onChange={handleEditFormChange}
-                  disabled={loading}
-                  required
-                  className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
-                />
+                <div>
+                  <label htmlFor="edit-totalStock" className="text-xs sm:text-sm text-gray-400 block mb-1">
+                    Stock <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    id="edit-totalStock"
+                    type="number"
+                    name="totalStock"
+                    min="0"
+                    value={editFormData.totalStock ?? ''}
+                    onChange={handleEditFormChange}
+                    disabled={loading}
+                    required
+                    className="w-full bg-black/40 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none disabled:opacity-50"
+                  />
+                </div>
               </div>
             </div>
 

@@ -675,6 +675,7 @@ export const ProductManager = () => {
         <ProductEditModal
           handleEditFormChange={handleEditFormChange}
           editFormData={editFormData}
+          getEditMarginSummary={getMarginSummary}
           editFileInputRef={editFileInputRef}
           editFile={editFile}
           editPreview={editPreview}
